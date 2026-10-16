@@ -222,12 +222,25 @@ FENCE_RE = re.compile(r"```.*?```", flags=re.DOTALL)
 # an enumeration marker: 1-2 digits + . 、 ) followed by space/CJK/bold —
 # the lookbehind keeps decimals like "2.5" and ratios like "4/4、" from matching.
 ENUM_MARKER_RE = re.compile(r"(?<![\d./])\d{1,2}[.、)](?=\s|[一-鿿*])")
+# U2 hard-wrap heuristic: a prose line that stops mid-sentence at a typical
+# wrap column, continued by a lowercase word (EN) or an ideograph (CJK) on the
+# next line, was almost certainly hard-wrapped at a fixed column. Callout
+# titles, tables, and headings are structural (title line + body line is not a
+# wrap); a following line is tested after stripping its '> ' prefix or
+# continuation indent.
+CJK_WRAP_END_RE = re.compile(r"[一-鿿]$")
+CJK_CONT_RE = re.compile(r"^[一-鿿]")
+EN_WRAP_END_RE = re.compile(r"[A-Za-z,]$")
+EN_CONT_RE = re.compile(r"^[a-z]")
+CALLOUT_TITLE_RE = re.compile(r"^\s*>\s*\[!")
+CONT_PREFIX_RE = re.compile(r"^(\s*>\s*|\s+)")
+FRONTMATTER_RE = re.compile(r"\A---\n.*?\n---\n", flags=re.DOTALL)
 
 
 def check_style(text):
     """Enforce the machine-checkable subset of references/markdown-style.md:
     U1 char blacklist (errors), U4 mermaid label lint (errors),
-    U1/U2 crammed-enumeration heuristic (warnings only)."""
+    U1/U2 crammed-enumeration and U2 hard-wrap heuristics (warnings only)."""
     errors, warnings = [], []
     prose = FENCE_RE.sub("", text)
 
@@ -259,7 +272,35 @@ def check_style(text):
         if len(ENUM_MARKER_RE.findall(line)) >= 3:
             warnings.append(f"possible crammed enumeration — split into a "
                             f"markdown list (U1/U2): {line.strip()[:60]}")
+    warnings.extend(check_hard_wrap(text))
     return errors, warnings
+
+
+def check_hard_wrap(text):
+    """U2 heuristic (warnings): flag prose lines broken mid-sentence at a
+    fixed column. Frontmatter and code fences are excluded; code keeps its
+    own line structure by design."""
+    body = FRONTMATTER_RE.sub("", text)
+    lines = FENCE_RE.sub("", body).splitlines()
+    warnings = []
+    for cur, nxt in zip(lines, lines[1:]):
+        cur_s = cur.rstrip()
+        if not cur_s.strip() or not nxt.strip():
+            continue
+        if CALLOUT_TITLE_RE.match(cur_s) or cur_s.lstrip().startswith(("|", "#")):
+            continue
+        nxt_body = CONT_PREFIX_RE.sub("", nxt)
+        if CJK_WRAP_END_RE.search(cur_s) and CJK_CONT_RE.match(nxt_body):
+            kind = "CJK"
+        elif (EN_WRAP_END_RE.search(cur_s) and 50 <= len(cur_s) <= 90
+              and EN_CONT_RE.match(nxt_body)):
+            kind = "EN"
+        else:
+            continue
+        warnings.append(f"possible hard-wrapped prose ({kind}) — one paragraph/"
+                        f"bullet/callout line = one physical line "
+                        f"(markdown-style U2): {cur_s.strip()[:60]}")
+    return warnings
 
 
 def check_scope(fm):

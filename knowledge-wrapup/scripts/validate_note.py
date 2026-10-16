@@ -16,7 +16,7 @@ Checks (E = error, fails; W = warning, printed only):
   E translation section present when --language is not "en"
   E markdown-style machine checks (U1 char blacklist, U4 mermaid lint)
     via validate_card.check_style, on the WHOLE file
-  W crammed-enumeration heuristic (from check_style)
+  W crammed-enumeration and hard-wrap (U2) heuristics (from check_style)
   W structure mirroring (U7): ordered-list item count and table count
     should match between the English body (Related/Sources excluded)
     and the translation section

@@ -151,6 +151,42 @@ class ValidateCardTest(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn("crammed", r.stdout)
 
+    def test_hard_wrapped_english_prose_warns(self):
+        warn = GOOD.replace(
+            "## Goal\nX.",
+            "## Goal\nThis paragraph was wrapped at a fixed column by habit and\n"
+            "continues on the next line in lowercase, which U2 forbids.")
+        r = run("validate_card.py", self.write_card(warn), "--vault", self.vault)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("hard-wrapped", r.stdout)
+
+    def test_hard_wrapped_cjk_prose_warns(self):
+        warn = GOOD.replace("## Goal\nX.",
+                            "## Goal\n这一段中文在句子中间被硬性\n换行了,启发式应当报告。")
+        r = run("validate_card.py", self.write_card(warn), "--vault", self.vault)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("hard-wrapped", r.stdout)
+
+    def test_soft_wrapped_paragraph_does_not_warn(self):
+        ok = GOOD.replace(
+            "## Goal\nX.",
+            "## Goal\nOne full paragraph on a single physical line, however long "
+            "it runs, is exactly the convention this vault follows for prose.")
+        r = run("validate_card.py", self.write_card(ok), "--vault", self.vault)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertNotIn("hard-wrapped", r.stdout)
+
+    def test_callout_title_and_code_fence_do_not_warn_hard_wrap(self):
+        ok = GOOD.replace(
+            "## Goal\nX.",
+            "## Goal\n> [!warning] 标题行以中文结尾属于结构\n"
+            "> 因为标题行与正文行本就是两行,不是硬折行。\n"
+            "\n```python\nexcept (requests.ConnectionError, requests.Timeout,\n"
+            "        requests.exceptions.ChunkedEncodingError):\n```")
+        r = run("validate_card.py", self.write_card(ok), "--vault", self.vault)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertNotIn("hard-wrapped", r.stdout)
+
     def test_topic_with_id_suffix_passes(self):
         ok = GOOD.replace("topic: good-card", "topic: good-card--pep723")
         r = run("validate_card.py",

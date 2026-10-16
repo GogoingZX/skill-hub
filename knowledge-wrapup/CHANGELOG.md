@@ -9,6 +9,37 @@ MINOR: adds behavior rules, PATCH: wording/fix only.
 > ("date + period") because exact times were not recorded. From v1.4.0 on,
 > git history is the precise source of truth.
 
+## [1.18.0] — 2026-09-30
+
+### Changed
+- **markdown-style T4 rewritten** (user ruling 2026-08-07, applied 2026-09-30): engineering repo docs no longer follow a hard-wrap house style inferred from existing files. Only a convention the user has explicitly stated for a repository overrides a universal rule; newly written prose is soft-wrapped, already-committed content keeps its form unless the user asks for a conversion. The matching bullet under "Scope & precedence" was aligned.
+
+### Fixed
+- `references/markdown-style.md` was itself hard-wrapped, contradicting its own U2; unwrapped to one physical line per paragraph/list item.
+- markdown-style: removed the CJK one-line sentence duplicated at the end of U7 (U2 is its canonical home); removed the second mention of the originating review from U2 (the document's own U6 allows one); documented that U1's full-width-digit ban is reviewed by hand rather than linted, and why.
+
+## [1.17.0] — 2026-07-26
+
+### Added
+- **U2 hard-wrap validator warning** (user request, 2026-07-26): `check_style`
+  now flags prose lines broken mid-sentence at a fixed column (EN: a 50–90
+  char line ending in a letter/comma with a lowercase continuation; CJK: a
+  line ending in an ideograph with an ideograph continuation) — WARN level,
+  pointing to U2. Frontmatter, code fences, callout titles, tables, and
+  headings are exempt. Merged cards keep their existing warning suppression,
+  so the legacy hard-wrapped card stock (immutable under the freeze rule)
+  stays quiet while every new card and note is checked. Closes the
+  enforcement gap that let hard-wrapped cards ship as late as 2026-07-17
+  with U2 already in force (spec + discipline was not enough — the rule is
+  now at validator level).
+
+### Fixed
+- `assets/templates/TAXONOMY.md` header prose and Rules items were themselves
+  hard-wrapped and seeded the defect into every new vault; unwrapped to one
+  physical line per paragraph/list item. The live vault's TAXONOMY.md and six
+  curated notes (hard-wrapped callout bodies and paragraphs predating the
+  2026-07-12 soft-wrap conversion) were fixed the same way.
+
 ## [1.16.0] — 2026-07-25
 
 ### Changed
