@@ -20,11 +20,12 @@ The header holds these items in this order:
 
 | Order | Item | Content | Applies to |
 | --- | --- | --- | --- |
-| 1 | `Link` | The problem link without query parameters, or `Source: not from LeetCode`. | all files |
-| 2 | `Difficulty` | `Easy`, `Medium`, or `Hard`, as LeetCode rates it. Omitted for a problem that is not from LeetCode. | all files |
-| 3 | `Schema` | Every table: its name, its column table, and the notes below it. | SQL files |
-| 4 | `Question` | The problem statement, including constraints and follow-up questions when the problem has them. | all files |
-| 5 | `Example N` | `Input`, `Output`, and `Explanation` when the problem gives one. One item per example. | all files |
+| 1 | `Title` | The official title, exactly as LeetCode writes it. For a problem that is not from LeetCode, a short title in title case. | all files |
+| 2 | `Link` | The problem link without query parameters, or `Source: not from LeetCode`. | all files |
+| 3 | `Difficulty` | `Easy`, `Medium`, or `Hard`, as LeetCode rates it. Omitted for a problem that is not from LeetCode. | all files |
+| 4 | `Schema` | Every table: its name, its column table, and the notes below it. | SQL files |
+| 5 | `Question` | The problem statement, including constraints and follow-up questions when the problem has them. | all files |
+| 6 | `Example N` | `Input`, `Output`, and `Explanation` when the problem gives one. One item per example. | all files |
 
 ## Python file
 
@@ -32,6 +33,7 @@ The header is the module docstring. A solution block is made of `#` comment line
 
 ```python
 """
+- Title: Rotate Array
 - Link: https://leetcode.com/problems/rotate-array/
 - Difficulty: Medium
 
@@ -94,6 +96,7 @@ The header and every solution block are block comments. `/*` stands alone on its
 
 ```sql
 /*
+- Title: Rising Temperature
 - Link: https://leetcode.com/problems/rising-temperature/
 - Difficulty: Easy
 
